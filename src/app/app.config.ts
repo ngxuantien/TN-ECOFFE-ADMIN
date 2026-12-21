@@ -5,7 +5,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { AuthStore } from '@core/auth/auth-store';
 import { apiUrlInterceptor } from '@core/http/api-url-interceptor';
@@ -16,7 +16,7 @@ import { authInterceptor } from '@core/http/auth-interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(
       withFetch(),
       withInterceptors([authInterceptor, apiUrlInterceptor, errorInterceptor]),
