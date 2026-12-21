@@ -1,0 +1,36 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiResponse, unwrap } from '@core/api/api-response';
+import { AuthResult, LoginRequest, SetupRequest, SetupStatus } from './auth-models';
+
+@Injectable({ providedIn: 'root' })
+export class AuthApi {
+  private readonly http = inject(HttpClient);
+
+  getSetupStatus(): Observable<SetupStatus> {
+    return this.http.get<ApiResponse<SetupStatus>>('/api/auth/setup-status').pipe(unwrap());
+  }
+
+  setup(request: SetupRequest): Observable<AuthResult> {
+    return this.post<AuthResult>('setup', request);
+  }
+
+  login(request: LoginRequest): Observable<AuthResult> {
+    return this.post<AuthResult>('login', request);
+  }
+
+  refresh(): Observable<AuthResult> {
+    return this.post<AuthResult>('refresh');
+  }
+
+  logout(): Observable<void> {
+    return this.post<void>('logout');
+  }
+
+  private post<T>(path: string, body: unknown = null): Observable<T> {
+    return this.http
+      .post<ApiResponse<T>>(`/api/auth/${path}`, body, { withCredentials: true })
+      .pipe(unwrap());
+  }
+}
