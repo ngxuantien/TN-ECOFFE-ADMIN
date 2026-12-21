@@ -11,12 +11,16 @@ import { AuthStore } from '@core/auth/auth-store';
 import { apiUrlInterceptor } from '@core/http/api-url-interceptor';
 import { errorInterceptor } from '@core/http/error-interceptor';
 import { routes } from './app.routes';
+import { authInterceptor } from '@core/http/auth-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch(), withInterceptors([apiUrlInterceptor, errorInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([authInterceptor, apiUrlInterceptor, errorInterceptor]),
+    ),
     provideAppInitializer(() => inject(AuthStore).restore()),
   ],
 };

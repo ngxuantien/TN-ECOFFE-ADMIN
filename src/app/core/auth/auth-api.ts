@@ -2,14 +2,21 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResponse, unwrap } from '@core/api/api-response';
-import { AuthResult, LoginRequest, SetupRequest, SetupStatus } from './auth-models';
+import { anonymousContext } from './auth-context';
+import { AuthResult, LoginRequest, SetupRequest, SetupStatus, UserProfile } from './auth-models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
 
   getSetupStatus(): Observable<SetupStatus> {
-    return this.http.get<ApiResponse<SetupStatus>>('/api/auth/setup-status').pipe(unwrap());
+    return this.http
+      .get<ApiResponse<SetupStatus>>('/api/auth/setup-status', { context: anonymousContext() })
+      .pipe(unwrap());
+  }
+
+  getProfile(): Observable<UserProfile> {
+    return this.http.get<ApiResponse<UserProfile>>('/api/auth/me').pipe(unwrap());
   }
 
   setup(request: SetupRequest): Observable<AuthResult> {
@@ -30,7 +37,10 @@ export class AuthApi {
 
   private post<T>(path: string, body: unknown = null): Observable<T> {
     return this.http
-      .post<ApiResponse<T>>(`/api/auth/${path}`, body, { withCredentials: true })
+      .post<ApiResponse<T>>(`/api/auth/${path}`, body, {
+        context: anonymousContext(),
+        withCredentials: true,
+      })
       .pipe(unwrap());
   }
 }

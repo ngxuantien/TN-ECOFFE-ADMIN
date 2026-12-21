@@ -1,0 +1,9 @@
+<form class="card mx-auto mt-20 flex max-w-sm flex-col gap-4 p-6" (submit)="login($event, email.value, password.value)">
+    <h1 class="text-xl font-semibold">Đăng nhập (tạm)</h1>
+    <input #email class="form-input" type="email" placeholder="Email" autocomplete="username" />
+    <input #password class="form-input" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
+    @if (error(); as message) {
+    <p class="text-sm text-danger" role="alert">{{ message }}</p>
+    }
+    <button class="btn btn-dark h-11" type="submit">Đăng nhập</button>
+</form>
