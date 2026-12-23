@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ApiError } from '@core/api/api-response';
 import { AuthStore } from '@core/auth/auth-store';
+import { AuthCard } from '@shared/components/auth-card/auth-card';
 import { Field } from '@shared/components/field/field';
-import { Logo } from '@shared/components/logo/logo';
+import { FormError } from '@shared/components/form-error/form-error';
 import { PasswordInput } from '@shared/components/password-input/password-input';
+import { getErrorMessage } from '@core/api/error-message';
 
 const MESSAGES = {
   email: 'Vui lòng nhập đúng email.',
@@ -16,7 +17,7 @@ const safeReturnUrl = (url?: string): string => (url && /^\/(?![/\\])/.test(url)
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, Field, Logo, PasswordInput],
+  imports: [ReactiveFormsModule, Field, PasswordInput, AuthCard, FormError],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -50,9 +51,7 @@ export class LoginPage {
       await this.auth.login(this.form.getRawValue());
       await this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
     } catch (error) {
-      this.failure.set(
-        error instanceof ApiError ? error.message : 'Chưa đăng nhập được, vui lòng thử lại.',
-      );
+      this.failure.set(getErrorMessage(error));
     } finally {
       this.sending.set(false);
     }

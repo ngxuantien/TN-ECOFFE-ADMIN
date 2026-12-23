@@ -30,3 +30,8 @@ export interface LoginRequest {
   password: string;
   rememberMe: boolean;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}

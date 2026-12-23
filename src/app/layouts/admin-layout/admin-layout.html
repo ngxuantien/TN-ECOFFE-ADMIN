@@ -1,0 +1,92 @@
+@if (menuOpen()) {
+  <button
+    class="fixed inset-0 z-20 bg-black/50 lg:hidden"
+    type="button"
+    aria-label="Đóng menu"
+    (click)="menuOpen.set(false)"
+  ></button>
+}
+
+<aside
+  class="fixed inset-y-0 left-0 z-30 flex w-60 flex-col gap-6 overflow-y-auto bg-espresso px-3 py-5 text-on-dark transition-all max-lg:invisible max-lg:-translate-x-full"
+  [class.max-lg:visible!]="menuOpen()"
+  [class.max-lg:translate-x-0!]="menuOpen()"
+>
+  <div class="flex items-center justify-between rounded-lg bg-white px-3 py-2">
+    <app-logo />
+    <button
+      class="cursor-pointer p-1 text-ink lg:hidden"
+      type="button"
+      aria-label="Đóng menu"
+      (click)="menuOpen.set(false)"
+    >
+      <svg lucideX size="20"></svg>
+    </button>
+  </div>
+
+  <nav class="flex flex-col gap-1" aria-label="Menu quản trị" (click)="menuOpen.set(false)">
+    <a
+      class="nav-item"
+      routerLink="/"
+      routerLinkActive="nav-item-active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <svg lucideLayoutDashboard size="18"></svg>
+      Tổng quan
+    </a>
+    @if (isOwner()) {
+      <a
+        class="nav-item"
+        routerLink="/staff"
+        routerLinkActive="nav-item-active"
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideUsers size="18"></svg>
+        Nhân viên
+      </a>
+    }
+  </nav>
+
+  <div class="mt-auto flex flex-col gap-1 border-t border-white/15 pt-3">
+    <a class="nav-item" routerLink="/change-password">
+      <svg lucideKeyRound size="18"></svg>
+      Đổi mật khẩu
+    </a>
+    <button class="nav-item" type="button" [disabled]="leaving()" (click)="logout()">
+      <svg lucideLogOut size="18"></svg>
+      {{ leaving() ? 'Đang đăng xuất...' : 'Đăng xuất' }}
+    </button>
+  </div>
+</aside>
+
+<div class="flex min-h-dvh flex-col lg:pl-60">
+  <header
+    class="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-line bg-white px-4 lg:px-7"
+  >
+    <button
+      class="cursor-pointer p-2 lg:hidden"
+      type="button"
+      aria-label="Mở menu"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(true)"
+    >
+      <svg lucideMenu size="22"></svg>
+    </button>
+
+    @if (user(); as user) {
+      <div class="ml-auto flex min-w-0 items-center gap-2.5">
+        <div class="min-w-0 text-right leading-tight">
+          <p class="truncate text-[13px] font-semibold">{{ user.fullName }}</p>
+          <p class="text-xs text-muted">{{ roleName() }}</p>
+        </div>
+        <span class="avatar" aria-hidden="true">{{ user.fullName | initials }}</span>
+      </div>
+    }
+  </header>
+
+  <main class="w-full max-w-6xl p-4 lg:p-7">
+    <app-form-error class="mb-5" [message]="failure()" />
+    <router-outlet />
+  </main>
+</div>

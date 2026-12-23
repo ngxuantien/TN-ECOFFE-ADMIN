@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResponse, unwrap } from '@core/api/api-response';
 import { anonymousContext } from './auth-context';
-import { AuthResult, LoginRequest, SetupRequest, SetupStatus, UserProfile } from './auth-models';
+import { AuthResult, ChangePasswordRequest, LoginRequest, SetupRequest, SetupStatus } from './auth-models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
@@ -13,10 +13,6 @@ export class AuthApi {
     return this.http
       .get<ApiResponse<SetupStatus>>('/api/auth/setup-status', { context: anonymousContext() })
       .pipe(unwrap());
-  }
-
-  getProfile(): Observable<UserProfile> {
-    return this.http.get<ApiResponse<UserProfile>>('/api/auth/me').pipe(unwrap());
   }
 
   setup(request: SetupRequest): Observable<AuthResult> {
@@ -33,6 +29,11 @@ export class AuthApi {
 
   logout(): Observable<void> {
     return this.post<void>('logout');
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<AuthResult>{
+    return this.http.post<ApiResponse<AuthResult>>('/api/auth/change-password', request, { withCredentials: true })
+    .pipe(unwrap());
   }
 
   private post<T>(path: string, body: unknown = null): Observable<T> {

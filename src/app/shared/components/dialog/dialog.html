@@ -1,0 +1,16 @@
+<dialog
+  #dialog
+  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-ink backdrop:bg-black/50"
+  [attr.aria-label]="heading()"
+  (close)="closed.emit()"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold">{{ heading() }}</h2>
+      <button class="cursor-pointer p-1" type="button" aria-label="Đóng" (click)="dialog.close()">
+        <svg lucideX size="20"></svg>
+      </button>
+    </div>
+    <ng-content />
+  </div>
+</dialog>

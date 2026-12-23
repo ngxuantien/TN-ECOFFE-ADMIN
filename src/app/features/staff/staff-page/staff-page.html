@@ -1,0 +1,121 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Nhân viên</h1>
+  <button class="btn btn-dark h-10 px-4 text-sm" type="button" (click)="open({ kind: 'create' })">
+    + Thêm nhân viên
+  </button>
+</div>
+
+@if (!dialog()) {
+  <app-form-error class="mt-5" [message]="failure()" />
+}
+
+<section class="card mt-5">
+  @if (staffRes.hasValue()) {
+    <ul class="divide-y divide-line">
+      @for (staff of staffRes.value(); track staff.id) {
+        <li class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+          <span class="avatar" aria-hidden="true">{{ staff.fullName | initials }}</span>
+
+          <div class="min-w-0 flex-1 basis-52">
+            <p class="truncate text-sm font-semibold">{{ staff.fullName }}</p>
+            <p class="truncate text-[13px] text-muted">{{ staff.email }}</p>
+            <p class="text-xs text-muted">
+              @if (staff.lastLoginAt) {
+                Đăng nhập gần nhất: {{ staff.lastLoginAt | date: 'HH:mm dd/MM/yyyy' }}
+              } @else {
+                Chưa đăng nhập lần nào
+              }
+            </p>
+          </div>
+
+          @if (staff.role === 'owner') {
+            <span class="badge bg-roast text-on-dark">Chủ quán</span>
+          } @else {
+            @if (!staff.isActive) {
+              <span class="badge bg-danger-soft text-danger">Đã khóa</span>
+            } @else if (staff.mustChangePassword) {
+              <span class="badge bg-warning-soft text-warning">Chờ đổi mật khẩu</span>
+            } @else {
+              <span class="badge bg-success-soft text-success">Đang hoạt động</span>
+            }
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                class="btn btn-outline h-9 px-3 text-[13px]"
+                type="button"
+                (click)="open({ kind: 'reset', staff })"
+              >
+                Cấp lại mật khẩu
+              </button>
+              @if (staff.isActive) {
+                <button
+                  class="btn btn-outline h-9 px-3 text-[13px]"
+                  type="button"
+                  (click)="open({ kind: 'lock', staff })"
+                >
+                  Khóa
+                </button>
+              } @else {
+                <button
+                  class="btn btn-outline h-9 px-3 text-[13px]"
+                  type="button"
+                  [disabled]="sending()"
+                  (click)="unlock(staff)"
+                >
+                  Mở khóa
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (staffRes.error()) {
+    <div class="flex flex-col items-start gap-3 p-5">
+      <p class="text-sm text-danger" role="alert">Chưa tải được danh sách nhân viên.</p>
+      <button class="btn btn-outline h-10 px-4 text-sm" type="button" (click)="staffRes.reload()">
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <p class="p-5 text-sm text-muted">Đang tải...</p>
+  }
+</section>
+
+@if (dialog(); as current) {
+  @switch (current.kind) {
+    @case ('create') {
+      <app-staff-form-dialog
+        [sending]="sending()"
+        [failure]="failure()"
+        (submitted)="create($event)"
+        (closed)="close()"
+      />
+    }
+    @case ('reset') {
+      <app-confirm-dialog
+        heading="Cấp lại mật khẩu"
+        confirmLabel="Cấp mật khẩu mới"
+        [message]="current.staff.fullName + ' sẽ bị đăng xuất khỏi mọi máy và phải dùng mật khẩu tạm mới.'"
+        [sending]="sending()"
+        [failure]="failure()"
+        (confirmed)="resetPassword(current.staff)"
+        (closed)="close()"
+      />
+    }
+    @case ('lock') {
+      <app-confirm-dialog
+        heading="Khóa tài khoản"
+        confirmLabel="Khóa tài khoản"
+        [message]="current.staff.fullName + ' sẽ bị đăng xuất ngay và không đăng nhập được cho đến khi mở khóa.'"
+        [sending]="sending()"
+        [failure]="failure()"
+        (confirmed)="lock(current.staff)"
+        (closed)="close()"
+      />
+    }
+    @case ('password') {
+      <app-temporary-password-dialog [credentials]="current.credentials" (closed)="close()" />
+    }
+  }
+}
