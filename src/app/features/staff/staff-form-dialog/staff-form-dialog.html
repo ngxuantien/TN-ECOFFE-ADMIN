@@ -1,0 +1,17 @@
+<app-dialog heading="Thêm nhân viên" (closed)="closed.emit()">
+  <form class="flex flex-col gap-4" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    <app-field label="Họ tên" [error]="error('fullName')">
+      <input class="form-input" formControlName="fullName" autocomplete="off" />
+    </app-field>
+
+    <app-field label="Email đăng nhập" [error]="error('email')">
+      <input class="form-input" type="email" formControlName="email" autocomplete="off" />
+    </app-field>
+
+    <app-form-error [message]="failure()" />
+
+    <button class="btn btn-dark h-11 text-sm" type="submit" [disabled]="sending()">
+      {{ sending() ? 'Đang tạo...' : 'Tạo tài khoản' }}
+    </button>
+  </form>
+</app-dialog>

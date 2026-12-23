@@ -1,0 +1,15 @@
+<app-dialog [heading]="heading()" (closed)="closed.emit()">
+  <p class="text-sm leading-relaxed">{{ message() }}</p>
+  <app-form-error [message]="failure()" />
+  <div class="flex justify-end gap-2">
+    <button class="btn btn-outline h-11 px-4 text-sm" type="button" (click)="closed.emit()">Hủy</button>
+    <button
+      class="btn btn-dark h-11 px-4 text-sm"
+      type="button"
+      [disabled]="sending()"
+      (click)="confirmed.emit()"
+    >
+      {{ sending() ? 'Đang xử lý...' : confirmLabel() }}
+    </button>
+  </div>
+</app-dialog>
